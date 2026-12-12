@@ -1,0 +1,7 @@
+{
+  "name": "Paymenter",
+  "short_name": "Paymenter Server",
+  "description": "Hosting billing panel and storefront: invoices, tickets, Pterodactyl",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/paymenter/main/icon.svg"
+}

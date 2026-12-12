@@ -1,0 +1,183 @@
+{
+  "buckets": {},
+  "services": {
+    "57754ccb-4e11-40cd-a3b8-746f9c1e300a": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/paymenter/main/icon.svg",
+      "name": "Paymenter",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/healthz",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/paymenter",
+        "rootDirectory": "/"
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port nginx listens on - leave as is",
+          "isOptional": false
+        },
+        "APP_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public address of the shop; set it to https://your.domain if you add a custom domain, then redeploy",
+          "isOptional": false
+        },
+        "APP_KEY": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Encrypts saved gateway keys and passwords, generated - never change it",
+          "isOptional": false
+        },
+        "PAYMENTER_ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "Admin login email, created on first boot only - change it later under Account",
+          "isOptional": false
+        },
+        "PAYMENTER_ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Admin password (12+ characters), set on first boot only - change it later under Account > Security",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the database tables before the shop answers",
+          "isOptional": false
+        },
+        "DB_HOST": {
+          "defaultValue": "${{MariaDB.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "MariaDB host - private network only, leave as is",
+          "isOptional": false
+        },
+        "DB_PORT": {
+          "defaultValue": "3306",
+          "description": "MariaDB port - leave as is",
+          "isOptional": false
+        },
+        "DB_DATABASE": {
+          "defaultValue": "${{MariaDB.MARIADB_DATABASE}}",
+          "description": "Database name - wired to the bundled MariaDB, leave as is",
+          "isOptional": false
+        },
+        "DB_USERNAME": {
+          "defaultValue": "${{MariaDB.MARIADB_USER}}",
+          "description": "Database user - wired to the bundled MariaDB, leave as is",
+          "isOptional": false
+        },
+        "DB_PASSWORD": {
+          "defaultValue": "${{MariaDB.MARIADB_PASSWORD}}",
+          "description": "Database password - wired to the bundled MariaDB, leave as is",
+          "isOptional": false
+        },
+        "REDIS_HOST": {
+          "defaultValue": "${{Redis.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Redis host - private network only, leave as is",
+          "isOptional": false
+        },
+        "REDIS_PORT": {
+          "defaultValue": "6379",
+          "description": "Redis port - leave as is",
+          "isOptional": false
+        },
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{Redis.REDIS_PASSWORD}}",
+          "description": "Redis password - wired to the Redis service, leave as is",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>": {}
+        }
+      },
+      "volumeMounts": {
+        "57754ccb-4e11-40cd-a3b8-746f9c1e300a": {
+          "mountPath": "/data"
+        }
+      }
+    },
+    "4c43160b-e082-4452-b5d0-b1c1c15794b5": {
+      "icon": "https://raw.githubusercontent.com/docker-library/docs/master/mariadb/logo.png",
+      "name": "MariaDB",
+      "build": {},
+      "deploy": {
+        "startCommand": "docker-entrypoint.sh mariadbd --datadir=/var/lib/mysql/data",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "mariadb:11.8.10"
+      },
+      "variables": {
+        "MARIADB_DATABASE": {
+          "defaultValue": "paymenter",
+          "description": "Database name",
+          "isOptional": false
+        },
+        "MARIADB_USER": {
+          "defaultValue": "paymenter",
+          "description": "Database user for Paymenter",
+          "isOptional": false
+        },
+        "MARIADB_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Auto-generated database password",
+          "isOptional": false
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Auto-generated root password",
+          "isOptional": false
+        },
+        "MARIADB_AUTO_UPGRADE": {
+          "defaultValue": "1",
+          "description": "Upgrade the system tables after a MariaDB version bump",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for MariaDB to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {}
+      },
+      "volumeMounts": {
+        "4c43160b-e082-4452-b5d0-b1c1c15794b5": {
+          "mountPath": "/var/lib/mysql"
+        }
+      }
+    },
+    "4f81937d-af57-4bd6-a2bf-8cf28f96e8fe": {
+      "icon": "https://devicons.railway.com/i/redis.svg",
+      "name": "Redis",
+      "build": {},
+      "deploy": {
+        "startCommand": "/bin/sh -c 'exec docker-entrypoint.sh redis-server --requirepass \"$REDIS_PASSWORD\" --save \"\" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "redis:8.12.2-alpine"
+      },
+      "variables": {
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password, generated",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      }
+    }
+  }
+}
