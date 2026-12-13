@@ -4,5 +4,6 @@
   "description": "Hosting billing panel and storefront: invoices, tickets, Pterodactyl",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/paymenter/main/icon.svg",
-  "id": "8dd406b9-0ad4-4a8a-a28b-3b4c630a455b"
+  "id": "8dd406b9-0ad4-4a8a-a28b-3b4c630a455b",
+  "published": true
 }
